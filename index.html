@@ -1,1 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GCSE Maths – Component 1 Non‑Calculator 2024 (Interactive)</title>
+
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --accent:#2563eb; --bg:#ffffff; --border:#e5e7eb;
+    --tabh:56px;
+    --redbg:#fee2e2; --redfg:#7f1d1d; --orbg:#ffedd5; --orfg:#7c2d12; --grbg:#dcfce7; --grfg:#065f46;
+  }
+  html,body{
+    margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  }
+  header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--border)}
+  main{max-width:1040px;margin:1.1rem auto;padding:0 1rem 5rem}
+
+  /* tab bar */
+  .bar{
+    display:flex;gap:.5rem;align-items:center;overflow:auto hidden;white-space:nowrap;
+    height:var(--tabh);padding:.65rem .75rem
+  }
+  .bar .split{
+    font-size:.9rem;font-weight:800;color:#111;background:#f8fafc;
+    border:1px solid var(--border);border-radius:.4rem;padding:.35rem .6rem;flex:0 0 auto
+  }
+  .bar button{
+    appearance:none;border:1px solid var(--border);background:#fff;color:#0f172a;
+    border-radius:999px;padding:.45rem .9rem;cursor:pointer;font-weight:700;transition:.15s;flex:0 0 auto
+  }
+  .bar button:hover{border-color:#c7d2fe}
+  .bar button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  section.page{display:none;animation:fade .12s ease-out}
+  section.page.active{display:block}
+  @keyframes fade{from{opacity:.45;transform:translateY(-2px)}to{opacity:1;transform:none}}
+
+  .qpanel{
+    border:1px solid var(--border);border-radius:.8rem;overflow:hidden;margin-top:.9rem;
+    box-shadow:0 1px 0 rgba(0,0,0,.03)
+  }
+  .qhead{
+    padding:.8rem 1rem;border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,#fbfdff,#f8fafc);
+    display:flex;align-items:center;justify-content:space-between;gap:.6rem
+  }
+  .qhead h3{margin:.15rem 0;font-size:1.05rem}
+  .badge{display:inline-block;margin-left:.5rem;padding:.05rem .45rem;border:1px solid var(--border);border-radius:6px;background:#eef2ff}
+  .tag{font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:#0f766e}
+  .qbody{padding:.75rem 1rem 1rem}
+  .muted{color:var(--muted)}
+  .primary{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:.45rem;padding:.55rem 1rem;cursor:pointer}
+
+  input[type="text"],input[type="number"],select,textarea{
+    padding:.35rem .5rem;border:1px solid var(--border);border-radius:.4rem;min-width:64px;
+    font:inherit;
+  }
+  textarea{width:100%;min-height:60px;resize:vertical}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid var(--border);padding:.45rem .55rem;text-align:left;vertical-align:middle}
+  th{background:#f3f4f6}
+  .svgwrap{display:flex;justify-content:center;align-items:center;margin:.55rem 0}
+
+  /* timer pill */
+  #timerPill{
+    position:fixed;right:12px;top:8px;background:#0f172a;color:#fff;border-radius:999px;
+    padding:.35rem .7rem;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15);display:none;z-index:60
+  }
+  #timerPill.up{background:#dc2626}
+
+  /* heatmap */
+  .heat th{background:#f8fafc}
+  .heat td.status{font-weight:700;text-align:center}
+  .mark-red{background:var(--redbg);color:var(--redfg)}
+  .mark-orange{background:var(--orbg);color:var(--orfg)}
+  .mark-green{background:var(--grbg);color:var(--grfg)}
+
+  /* modal */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:1000}
+  .modal .panel{
+    width:min(940px,96vw);background:#fff;border:1px solid var(--border);border-radius:.8rem;padding:1.1rem;
+    max-height:90vh;overflow:auto;
+  }
+  .modal h2{margin:.2rem 0 .4rem}
+  .modal .warn{
+    background:#eef2ff;border:1px solid #c7d2fe;color:#1e3a8a;border-radius:.5rem;
+    padding:.65rem .7rem;margin:.6rem 0
+  }
+  .modal .row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+  .modal .radio{display:flex;gap:.4rem;align-items:center}
+  .modal input[type="number"]{width:100px}
+
+  /* formula sheet grid */
+  #fsGrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr);gap:16px;align-items:start}
+  #fsGrid h4{margin:.6rem 0 .35rem}
+  #fsGrid .box{border:1px solid var(--border);border-radius:.5rem;padding:.6rem .7rem;background:#fbfdff}
+  #fsClose{float:right}
+  .fs-note{font-size:.92rem;color:#374151;margin:.15rem 0 .6rem}
+  .fs-open{border:1px solid var(--border);background:#f8fafc;border-radius:.45rem;padding:.3rem .6rem;font-weight:700;cursor:pointer}
+
+  .stack{display:flex;flex-direction:column;gap:.35rem}
+
+  .canvaswrap{
+    position:relative;display:inline-block;width:420px;height:420px;
+    border:1px solid var(--border);background:#fff;
+  }
+  .canvaswrap canvas,
+  .canvaswrap svg{
+    position:absolute;left:0;top:0;
+  }
+  /* labels overlay should not block pointer events */
+  #q6labels,#q13labels{pointer-events:none;}
+
+  .axis-label{font-size:10px;fill:#111}
+  .dragpt{cursor:pointer;fill:#1d4ed8;stroke:#1e40af;stroke-width:1.2}
+  .fixedpt{fill:#6b7280;stroke:#374151;stroke-width:1.2}
+
+  /* fraction inputs */
+  .frac{
+    display:inline-block;
+    text-align:center;
+    margin:0 .4rem;
+    vertical-align:middle;
+  }
+  .frac input{
+    width:52px;
+    border-radius:0;
+    border:1px solid var(--border);
+    padding:.25rem .2rem;
+    text-align:center;
+    font:inherit;
+  }
+  .frac .bar{
+    height:0.4px;
+    background:#000;
+    margin:2px 3px;
+  }
+
+  /* exponent buttons / std form */
+  .math-buttons{
+    display:inline-flex;
+    gap:.3rem;
+    flex-wrap:wrap;
+    margin-top:.25rem;
+  }
+  .math-btn{
+    border:1px solid var(--border);
+    background:#f9fafb;
+    border-radius:.35rem;
+    padding:.2rem .5rem;
+    font-size:.88rem;
+    cursor:pointer;
+  }
+  .math-btn.exp-on{
+    background:#4c1d95;
+    color:#fff;
+    border-color:#4c1d95;
+  }
+
+  /* images */
+  .question-img{
+    max-width:100%;
+    height:auto;
+    display:block;
+    margin:.5rem auto;
+  }
+
+  /* results actions */
+  .actions button{margin-right:.4rem;margin-bottom:.4rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar" id="tabbar" role="tablist" aria-label="Question navigation">
+    <span class="split" aria-hidden="true">NON‑CALCULATOR (Q1–Q29)</span>
+    <button class="active" data-target="q1" role="tab" aria-selected="true">Q1</button>
+    <button data-target="q2" role="tab">Q2</button>
+    <button data-target="q3" role="tab">Q3</button>
+    <button data-target="q4" role="tab">Q4</button>
+    <button data-target="q5" role="tab">Q5</button>
+    <button data-target="q6" role="tab">Q6</button>
+    <button data-target="q7" role="tab">Q7</button>
+    <button data-target="q8" role="tab">Q8</button>
+    <button data-target="q9" role="tab">Q9</button>
+    <button data-target="q10" role="tab">Q10</button>
+    <button data-target="q11" role="tab">Q11</button>
+    <button data-target="q12" role="tab">Q12</button>
+    <button data-target="q13" role="tab">Q13</button>
+    <button data-target="q14" role="tab">Q14</button>
+    <button data-target="q15" role="tab">Q15</button>
+    <button data-target="q16" role="tab">Q16</button>
+    <button data-target="q17" role="tab">Q17</button>
+    <button data-target="q18" role="tab">Q18</button>
+    <button data-target="q19" role="tab">Q19</button>
+    <button data-target="q20" role="tab">Q20</button>
+    <button data-target="q21" role="tab">Q21</button>
+    <button data-target="q22" role="tab">Q22</button>
+    <!-- Q23 removed on purpose -->
+    <button data-target="q24" role="tab">Q24</button>
+    <button data-target="q25" role="tab">Q25</button>
+    <button data-target="q26" role="tab">Q26</button>
+    <button data-target="q27" role="tab">Q27</button>
+    <button data-target="q28" role="tab">Q28</button>
+    <button data-target="q29" role="tab">Q29</button>
+    <button data-target="results" role="tab">Results</button>
+  </div>
+</header>
+
+<div id="timerPill" aria-live="polite">⏱ 00:00</div>
+
+<main>
+
+<!-- ================= QUESTIONS ================= -->
+
+<section id="q1" class="page active" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q1. Place value, rounding and order <span class="badge">[7 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) Write down the value of <b>2</b> in the number <b>1.27</b>.</p>
+      <p>Answer: <input id="q1a" type="text" /> </p>
+
+      <p>(b) Write <b>32928</b> correct to the nearest <b>1000</b>.</p>
+      <p>Answer: <input id="q1b" type="text" /> </p>
+
+      <p>(c) Work out <b>8²</b>.</p>
+      <p>Answer: <input id="q1c" type="text" /> </p>
+
+      <p>(d) Work out <b>20 + 4 ÷ 4</b>.</p>
+      <p>Answer: <input id="q1d" type="text" /> </p>
+
+      <p>(e) Work out <b>0.4 + 0.21</b>.</p>
+      <p>Answer: <input id="q1e" type="text" /> </p>
+
+      <p>(f) Write these numbers in order of size, starting with the smallest:</p>
+      <p><b>3.2 &nbsp;&nbsp;&nbsp; –7.5 &nbsp;&nbsp;&nbsp; 5 &nbsp;&nbsp;&nbsp; –7</b></p>
+      <p>Order: <input id="q1f" type="text" style="width:260px" /></p>
+
+      <p>(g) Write in words what the inequality <b>−4 &lt; x</b> means.</p>
+      <p>Answer: <input id="q1g" type="text" style="width:320px" /></p>
+    </div>
+  </div>
+</section>
+
+<section id="q2" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q2. Probability with counters <span class="badge">[3 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+      <p>A bag contains <b>10</b> counters. Some are blue, some red, some yellow.</p>
+      <p>The probability of taking a blue counter is <b>an even chance</b>.</p>
+      <p>(a) How many blue counters are in the bag?</p>
+      <p>Answer: <input id="q2a" type="number" /></p>
+
+      <p>The probability of taking a red counter is <b>impossible</b>.</p>
+      <p>(b) How many red counters are in the bag?</p>
+      <p>Answer: <input id="q2b" type="number" /></p>
+
+      <p>The probability of taking a yellow counter is <b>unlikely</b> but not impossible.</p>
+      <p>(c) What is the smallest possible number of yellow counters in the bag?</p>
+      <p>Answer: <input id="q2c" type="number" /></p>
+    </div>
+  </div>
+</section>
+
+<section id="q3" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q3. Fractions and percentages <span class="badge">[5 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) Write <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+        <mfrac><mn>3</mn><mn>50</mn></mfrac></math> as a percentage.</p>
+      <p>Answer: <input id="q3a" type="text" /> %</p>
+
+      <p>(b) Work out
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+          <mfrac><mn>3</mn><mn>5</mn></mfrac>
+        </math> of 20.</p>
+      <p>Answer: <input id="q3b" type="text" /></p>
+
+      <p>(c) Work out <b>70%</b> of <b>50</b>.</p>
+      <p>Answer: <input id="q3c" type="text" /></p>
+    </div>
+  </div>
+</section>
+
+<section id="q4" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q4. Trip costs and percentages <span class="badge">[6 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+      <p>A family is going on a day trip by car. They have <b>£180</b> in total.</p>
+      <ul>
+        <li>Return petrol costs <b>£40</b>.</li>
+        <li>Tickets: each adult costs <b>£15</b>, each child <b>£10</b>.</li>
+        <li>Lunch: each adult costs <b>£12</b>, each child <b>£7</b>.</li>
+      </ul>
+      <p>There are <b>2 adults</b> and <b>3 children</b>.</p>
+      <p>(a) How much money will they have left after paying for petrol, tickets and lunch?</p>
+      <p>Money left: £ <input id="q4a" type="text" /></p>
+
+      <p>Last year there were <b>650 000</b> ticket sales. <b>10%</b> of ticket sales were for children.</p>
+      <p>(b) How many children’s tickets were sold last year?</p>
+      <p>Answer: <input id="q4b" type="text" /></p>
+    </div>
+  </div>
+</section>
+
+<section id="q5" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q5. Algebraic expressions <span class="badge">[2 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) Which expression means “4 more than <b>y</b>”?</p>
+      <p>
+        <select id="q5a">
+          <option value=""></option>
+          <option value="y-4">y − 4</option>
+          <option value="4-y">4 − y</option>
+          <option value="y+4">y + 4</option>
+          <option value="4y">4y</option>
+          <option value="y/4">y ÷ 4</option>
+        </select>
+      </p>
+
+      <p>(b) Work out the value of <b>−8x</b> when <b>x = −3</b>.</p>
+      <p>Answer: <input id="q5b" type="text" /></p>
+    </div>
+  </div>
+</section>
+
+<section id="q6" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q6. Coordinates and midpoints (interactive grid) <span class="badge">[4 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>The points <b>A</b> and <b>B</b> are on a coordinate grid.</p>
+      <ul>
+        <li><b>A</b> is at <b>(2, 4)</b>.</li>
+        <li><b>B</b> is at <b>(5, −2)</b>.</li>
+      </ul>
+
+      <p>Use the interactive grid:</p>
+      <ul>
+        <li>Points <b>A</b> and <b>B</b> are fixed.</li>
+        <li>Drag point <b>C</b> so that triangle <b>ABC</b> has a right angle at C.</li>
+        <li>Use the pen tool to join the points and sketch triangle <b>ABC</b>.</li>
+      </ul>
+
+      <div class="muted" style="margin-bottom:.4rem;">
+        <button class="primary" type="button" id="q6penToggle">Pen: off</button>
+        <button class="primary" type="button" id="q6penReset">Reset pen</button>
+        <span>When the pen is on, click and drag on the grid to draw.</span>
+      </div>
+
+      <div class="svgwrap">
+        <div class="canvaswrap">
+          <canvas id="q6pen" width="420" height="420"></canvas>
+          <svg id="q6grid" viewBox="-140 -140 280 280" width="420" height="420" aria-hidden="true">
+            <defs>
+              <pattern id="q6gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0 L0 0 0 20" fill="none" stroke="#e5e7eb" stroke-width="1" />
+              </pattern>
+            </defs>
+            <rect x="-140" y="-140" width="280" height="280" fill="url(#q6gridPattern)" />
+            <line x1="-140" y1="0" x2="140" y2="0" stroke="#334155" />
+            <line x1="0" y1="-140" x2="0" y2="140" stroke="#334155" />
+
+            <!-- A and B are initially at the correct positions (fixed) -->
+            <circle id="q6A" class="fixedpt" data-name="A" cx="40" cy="-80" r="4" />
+            <text id="q6Alab" x="46" y="-86" class="axis-label">A</text>
+
+            <circle id="q6B" class="fixedpt" data-name="B" cx="100" cy="40" r="4" />
+            <text id="q6Blab" x="106" y="34" class="axis-label">B</text>
+
+            <!-- C starts at the origin for the student to move -->
+            <circle id="q6C" class="dragpt" data-name="C" cx="0" cy="0" r="4" />
+            <text id="q6Clab" x="6" y="-6" class="axis-label">C</text>
+          </svg>
+          <svg id="q6labels" viewBox="-140 -140 280 280" width="420" height="420" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <p>(a) Write the coordinates of point <b>C</b> so that triangle <b>ABC</b> is right‑angled at C.</p>
+      <p>
+        C = ( <input id="q6c_x" type="text" style="width:60px" /> ,
+        <input id="q6c_y" type="text" style="width:60px" /> )
+      </p>
+
+      <p>(b) Work out the coordinates of the <b>midpoint of AB</b>.</p>
+      <p>
+        Midpoint of AB = ( <input id="q6m_x" type="text" style="width:60px" /> ,
+        <input id="q6m_y" type="text" style="width:60px" /> )
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="q7" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q7. Cards and probabilities <span class="badge">[4 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>Six cards are shown.</p>
+      <img src="https://github.com/mathbase1/pastpaper-2024-non-calc/blob/main/7a.png?raw=true"
+           alt="Cards showing letters A B C B A B and a probability scale 0 to 1"
+           class="question-img" />
+
+      <p>(a) Write down the <b>mode</b> of the letters on the cards.</p>
+      <p>Mode: <input id="q7a" type="text" style="width:80px" /></p>
+
+      <p>One card is chosen at random.</p>
+      <p>(b)(i) Write the probability that the card shows the letter <b>B</b>.</p>
+      <p>Answer (fraction or decimal): <input id="q7b1" type="text" /></p>
+
+      <p>(b)(ii) Write the probability that the card shows the letter <b>C</b>.</p>
+      <p>Answer: <input id="q7b2" type="text" /></p>
+
+      <p>(c) Write the ratio <b>number of A cards : number of B cards</b> in its simplest form.</p>
+      <p>Ratio: <input id="q7c1" type="text" style="width:60px" /> : <input id="q7c2" type="text" style="width:60px" /></p>
+    </div>
+  </div>
+</section>
+
+<section id="q8" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q8. Algebra and equations <span class="badge">[7 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) Simplify <b>4 × 3 × w × y</b>.</p>
+      <p>Answer: <input id="q8a" type="text" /></p>
+
+      <p>(b) In each space, write a term so that the difference between the two expressions is <b>5f</b>.</p>
+      <p>
+        <input id="q8b1" type="text" style="width:80px" /> −
+        <input id="q8b2" type="text" style="width:80px" /> = 5f
+      </p>
+      <p class="muted">Write your terms in the form <i>kf</i> where <i>k</i> is a whole number.</p>
+
+      <p>(c)(i) Solve the equation <b>6x = 48</b>.</p>
+      <p>x = <input id="q8c1" type="text" /></p>
+
+      <p>(c)(ii) Solve the equation <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+        <mfrac><mi>a</mi><mn>4</mn></mfrac></math> = 40.</p>
+      <p>a = <input id="q8c2" type="text" /></p>
+
+      <p>(d) “TwoWheels” hire company charges &pound;10 per day plus &pound;2 per mile.</p>
+      <p>Tom has &pound;170. He wants to hire a bike and ride it <b>60 miles</b>.</p>
+      <p>What is the greatest number of days Tom can hire the bike for?</p>
+      <p>Answer: <input id="q8d" type="number" /> days</p>
+    </div>
+  </div>
+</section>
+
+<section id="q9" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q9. Reading a conversion graph <span class="badge">[3 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>The graph converts hectares to acres.</p>
+      <img src="https://github.com/mathbase1/pastpaper-2024-non-calc/blob/main/Q9.png?raw=true"
+           alt="Graph converting hectares to acres"
+           class="question-img" />
+
+      <p>(a) Use the graph to find how many acres are equal to <b>4.5 hectares</b>.</p>
+      <p>Answer (acres): <input id="q9a" type="text" /></p>
+
+      <p>(b) Use the graph to find how many hectares are equal to <b>26 acres</b>.</p>
+      <p>Answer (hectares): <input id="q9b" type="text" /></p>
+
+      <p class="muted">Any reasonable reading from the graph is accepted within ±0.4 of the official value.</p>
+    </div>
+  </div>
+</section>
+
+<section id="q10" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q10. Sale prices and reasoning <span class="badge">[2 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>Sam buys candles in a sale.</p>
+      <ul>
+        <li>Normal price of each candle is <b>£1.60</b>.</li>
+        <li>In the sale each candle is half price.</li>
+        <li>Sam has <b>£20</b> to spend.</li>
+      </ul>
+      <p>Sam says, “I can buy <b>twice as many</b> candles as I could at full price.”</p>
+      <p>Is she correct?</p>
+      <p>
+        <select id="q10a">
+          <option value=""></option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </p>
+      <p>Choose the best explanation.</p>
+      <p>
+        <select id="q10reason" style="max-width:100%;">
+          <option value=""></option>
+          <option value="r1">She can buy 12 candles at full price and 24 candles at half price, so it is exactly twice as many.</option>
+          <option value="r2">She can buy 12 candles at full price and 25 candles at half price, so it is not exactly twice as many.</option>
+          <option value="r3">She can buy 20 candles at full price and 40 candles at half price, so it is twice as many.</option>
+        </select>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="q11" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q11. Train times and lateness <span class="badge">[5 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>A train leaves Cardiff at <b>19:48</b> and arrives in Aberystwyth at <b>21:01</b>.</p>
+      <p>(a) Work out the journey time.</p>
+      <p>Time: <input id="q11a_h" type="number" style="width:60px" /> hours
+        <input id="q11a_m" type="number" style="width:60px" /> minutes</p>
+
+      <p>Jen catches a train that should arrive at 21:01. Her train actually arrives at <b>21:05</b>.</p>
+      <p>(b) How many minutes late is Jen’s train?</p>
+      <p>Answer: <input id="q11b" type="number" /> minutes</p>
+    </div>
+  </div>
+</section>
+
+<section id="q12" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q12. Ratios and interpreting a diagram <span class="badge">[3 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>Lisa, Flynn and Jane share some money in the ratio <b>1 : 4 : 2</b>.</p>
+      <p>(a) Write the ratio in the form <b>Lisa : Flynn : Jane</b>.</p>
+      <p>
+        Lisa : <input id="q12a1" type="number" style="width:60px" /> &nbsp;
+        Flynn : <input id="q12a2" type="number" style="width:60px" /> &nbsp;
+        Jane : <input id="q12a3" type="number" style="width:60px" />
+      </p>
+
+      <p>(b) Here is Siân’s diagram to show this ratio.</p>
+      <img src="https://github.com/mathbase1/pastpaper-2024-non-calc/blob/main/Q12b.png?raw=true"
+           alt="Strip diagram used by Sian"
+           class="question-img" />
+      <p>Explain why Siân’s diagram is not correct.</p>
+      <p>(Short explanation; this is marked very generously.)</p>
+      <textarea id="q12b"></textarea>
+    </div>
+  </div>
+</section>
+
+<section id="q13" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q13. Reflection of a triangle (pen only) <span class="badge">[2 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>Triangle <b>T</b> is drawn on the coordinate grid.</p>
+      <p>Reflect triangle T in the line <b>y = 2</b>.</p>
+      <p>Use the pen tool on the grid to sketch the image, then give the coordinates of the reflected triangle.</p>
+
+      <div class="muted" style="margin-bottom:.4rem;">
+        <button class="primary" type="button" id="q13penToggle">Pen: off</button>
+        <button class="primary" type="button" id="q13penReset">Reset pen</button>
+        <span>When the pen is on, click and drag on the grid to draw.</span>
+      </div>
+
+      <div class="svgwrap">
+        <div class="canvaswrap">
+          <canvas id="q13pen" width="420" height="420"></canvas>
+          <svg id="q13grid" viewBox="-140 -140 280 280" width="420" height="420" aria-hidden="true">
+            <defs>
+              <pattern id="q13gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0 L0 0 0 20" fill="none" stroke="#e5e7eb" stroke-width="1" />
+              </pattern>
+            </defs>
+            <rect x="-140" y="-140" width="280" height="280" fill="url(#q13gridPattern)" />
+            <line x1="-140" y1="0" x2="140" y2="0" stroke="#334155" />
+            <line x1="0" y1="-140" x2="0" y2="140" stroke="#334155" />
+
+            <!-- Triangle T: (2,5), (4,5), (2,3) -->
+            <polygon points="40,-100 80,-100 40,-60" fill="#e2e8f0" stroke="#475569" />
+          </svg>
+          <svg id="q13labels" viewBox="-140 -140 280 280" width="420" height="420" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <p>Image coordinates (any order):</p>
+      <div class="stack">
+        <span>
+          Point 1: ( <input id="q13x1" type="text" style="width:60px" /> ,
+          <input id="q13y1" type="text" style="width:60px" /> )
+        </span>
+        <span>
+          Point 2: ( <input id="q13x2" type="text" style="width:60px" /> ,
+          <input id="q13y2" type="text" style="width:60px" /> )
+        </span>
+        <span>
+          Point 3: ( <input id="q13x3" type="text" style="width:60px" /> ,
+          <input id="q13y3" type="text" style="width:60px" /> )
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="q14" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q14. Distance, speed and scale <span class="badge">[5 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) A car travels at a speed of <b>52 mph</b> for <b>2.5 hours</b>.</p>
+      <p>How far does it travel?</p>
+      <p>Distance: <input id="q14a" type="text" /> miles</p>
+
+      <p>(b) On a map, the scale is <b>1 : 200&nbsp;000</b>. The distance between two roundabouts on the map is <b>3 cm</b>.</p>
+      <p>What is the actual distance in kilometres?</p>
+      <p>Answer: <input id="q14b" type="text" /> km</p>
+    </div>
+  </div>
+</section>
+
+<section id="q15" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q15. Factorising and changing the subject <span class="badge">[3 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) Factorise <b>3a + 7ab</b>.</p>
+      <p>Answer: <input id="q15a" type="text" /></p>
+
+      <p>(b) Make <b>w</b> the subject of the formula <b>y = 5w − 4</b>.</p>
+      <p>w = <input id="q15b" type="text" style="width:140px" /></p>
+    </div>
+  </div>
+</section>
+
+<section id="q16" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q16. Angles on a straight line <span class="badge">[4 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>In the diagram, <b>BE</b> is a straight line.</p>
+      <img src="https://github.com/mathbase1/pastpaper-2024-non-calc/blob/main/Q16.png?raw=true"
+           alt="Angle diagram with BE a straight line, angles labelled so that x = 150°"
+           class="question-img" />
+
+      <p>Find the value of angle <b>x</b>.</p>
+      <p>x = <input id="q16x" type="text" /> °</p>
+      <p class="muted">Do your working on paper.</p>
+    </div>
+  </div>
+</section>
+
+<section id="q17" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q17. Decimals and fraction calculations <span class="badge">[5 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) Calculate <b>0.4 ÷ 0.01</b>.</p>
+      <p>Answer: <input id="q17a" type="text" /></p>
+
+      <p>(b) Calculate each of the following. Give your answers in their simplest form.</p>
+
+      <p>(i)
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+          <mfrac><mn>1</mn><mn>4</mn></mfrac>
+          <mo>+</mo>
+          <mfrac><mn>3</mn><mn>5</mn></mfrac>
+        </math>
+      </p>
+      <p>
+        Answer:
+        <span class="frac">
+          <input id="q17b1_n" type="text" />
+          <span class="bar"></span>
+          <input id="q17b1_d" type="text" />
+        </span>
+      </p>
+
+      <p>(ii)
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+          <mfrac><mn>5</mn><mn>6</mn></mfrac>
+          <mo>×</mo>
+          <mfrac><mn>3</mn><mn>10</mn></mfrac>
+        </math>
+      </p>
+      <p>
+        Answer:
+        <span class="frac">
+          <input id="q17b2_n" type="text" />
+          <span class="bar"></span>
+          <input id="q17b2_d" type="text" />
+        </span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="q18" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q18. Perimeter algebra <span class="badge">[4 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>The diagram shows rectangle ABCD.</p>
+      <img src="https://github.com/mathbase1/pastpaper-2024-non-calc/blob/main/Q18.png?raw=true"
+           alt="Rectangle ABCD with AB = 2x + 3 cm and BC = 12 cm, perimeter 40 cm"
+           class="question-img" />
+      <p>AB = <b>2x + 3 cm</b> and BC = <b>12 cm</b>.</p>
+      <p>The perimeter of the rectangle is <b>40 cm</b>.</p>
+      <p>Calculate the value of <b>x</b>.</p>
+      <p>x = <input id="q18x" type="text" /></p>
+    </div>
+  </div>
+</section>
+
+<section id="q19" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q19. Choosing five numbers <span class="badge">[3 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>Write down five positive whole numbers such that:</p>
+      <ul>
+        <li>the range is <b>5</b></li>
+        <li>the mean is <b>4</b></li>
+        <li>the median is <b>3</b></li>
+      </ul>
+      <p>Numbers (in any order):</p>
+      <p>
+        <input id="q19n1" type="number" style="width:70px" />
+        <input id="q19n2" type="number" style="width:70px" />
+        <input id="q19n3" type="number" style="width:70px" />
+        <input id="q19n4" type="number" style="width:70px" />
+        <input id="q19n5" type="number" style="width:70px" />
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="q20" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q20. Cubes to cuboid <span class="badge">[2 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>Robin makes two cubes from centimetre cubes.</p>
+      <img src="https://github.com/mathbase1/pastpaper-2024-non-calc/blob/main/Q20.png?raw=true"
+           alt="Two cubes built from 4x4x4 and 2x2x2 centimetre cubes"
+           class="question-img" />
+
+      <p>Sarah uses all of the centimetre cubes to make a single cuboid.</p>
+      <p>Each dimension of the cuboid must be greater than <b>1 cm</b>.</p>
+      <p>Give possible dimensions of Sarah’s cuboid.</p>
+      <p>Dimensions: <input id="q20a" type="text" style="width:260px" /> cm</p>
+      <p class="muted">For example, enter them like “2 × 3 × 12”.</p>
+    </div>
+  </div>
+</section>
+
+<section id="q21" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q21. Estimation and using a given product <span class="badge">[4 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) Estimate the value of
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+          <mfrac>
+            <mrow><mn>2.13</mn><mo>×</mo><mn>9.94</mn></mrow>
+            <mrow><mn>3.95</mn></mrow>
+          </mfrac>
+        </math>.
+        Give your answer to <b>1 significant figure</b>.</p>
+      <p>Estimate: <input id="q21a" type="text" /></p>
+
+      <p>(b) Given that <b>3.4 × 7.8 = 26.52</b>, write down the answer to:</p>
+      <p>(i) <b>34 × 78</b></p>
+      <p>Answer: <input id="q21b1" type="text" /></p>
+      <p>(ii) <b>26.52 ÷ 34</b></p>
+      <p>Answer: <input id="q21b2" type="text" /></p>
+    </div>
+  </div>
+</section>
+
+<section id="q22" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q22. Prime factors and square roots <span class="badge">[5 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) Write <b>2475</b> as a product of its prime factors in index form.</p>
+      <p>
+        Answer:
+        <input id="q22a" type="text" style="width:260px" />
+      </p>
+      <div class="math-buttons">
+        <button type="button" class="math-btn exp-btn" data-target="q22a" data-exp="2">x²</button>
+        <button type="button" class="math-btn exp-btn" data-target="q22a" data-exp="3">x³</button>
+        <button type="button" class="math-btn exp-btn" data-target="q22a" data-exp="4">x⁴</button>
+      </div>
+
+      <p>(b) Write down the square root of
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+          <mn>4</mn><mo>×</mo><mn>4</mn><mo>×</mo><mn>64</mn><mo>×</mo><mn>5</mn><mo>×</mo><mn>7</mn>
+        </math>.
+        Give your answer as a product of prime factors in index form.</p>
+
+      <p>
+        Answer:
+        <input id="q22b" type="text" style="width:260px" />
+      </p>
+      <div class="math-buttons">
+        <button type="button" class="math-btn exp-btn" data-target="q22b" data-exp="2">x²</button>
+        <button type="button" class="math-btn exp-btn" data-target="q22b" data-exp="3">x³</button>
+        <button type="button" class="math-btn exp-btn" data-target="q22b" data-exp="4">x⁴</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Q23 deliberately omitted -->
+
+<section id="q24" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q24. Water tank – forming and solving an equation <span class="badge">[5 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>An empty water tank is filled using a hose with a steady flow rate.</p>
+      <ul>
+        <li>The tank takes <b>30 minutes</b> to fill if water is added at <b>x litres per minute</b>.</li>
+        <li>The tank takes <b>40 minutes</b> to fill if water is added at <b>(x − 2) litres per minute</b>.</li>
+      </ul>
+
+      <p>(a) Which equation in <b>x</b> correctly models this situation?</p>
+      <p>
+        <select id="q24a">
+          <option value=""></option>
+          <option value="eq1">30x = 40(x − 2)</option>
+          <option value="eq2">30 + x = 40 + (x − 2)</option>
+          <option value="eq3">30 ÷ x = 40 ÷ (x − 2)</option>
+        </select>
+      </p>
+
+      <p>(b) Solve your equation to find <b>x</b> and hence the capacity of the tank.</p>
+      <p>x = <input id="q24b1" type="text" /> litres per minute</p>
+      <p>Capacity of the tank: <input id="q24b2" type="text" /> litres</p>
+    </div>
+  </div>
+</section>
+
+<section id="q25" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q25. Ratio and sharing money <span class="badge">[4 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>Three friends, Louis, Krystal and Jamal, win some money in a competition.</p>
+      <p>They share the money in the ratio <b>3 : 7 : 11</b> (Louis : Krystal : Jamal).</p>
+
+      <p>(a) What fraction of the total money does Jamal receive?</p>
+      <p>
+        Answer:
+        <span class="frac">
+          <input id="q25a_n" type="text" />
+          <span class="bar"></span>
+          <input id="q25a_d" type="text" />
+        </span>
+      </p>
+
+      <p>(b) Jamal spends £45 of his money and then has exactly twice as much as Louis.</p>
+      <p>How much money did Krystal win?</p>
+      <p>Krystal won £ <input id="q25b" type="text" /></p>
+    </div>
+  </div>
+</section>
+
+<section id="q26" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q26. Proportion with printers <span class="badge">[3 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>Six printers take <b>36 minutes</b> to print a number of identical booklets.</p>
+      <p>How long will it take <b>9 printers</b> to print <b>half as many</b> of these booklets?</p>
+      <p>You may assume that all printers print at the same rate.</p>
+      <p>Time: <input id="q26a" type="text" /> minutes</p>
+    </div>
+  </div>
+</section>
+
+<section id="q27" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q27. Percentages and multipliers <span class="badge">[4 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) The price of an item in a sale has been reduced by <b>25%</b>. If the sale price is <b>£54</b>, what was the original price?</p>
+      <p>Original price: £ <input id="q27a" type="text" /></p>
+
+      <p>(b) Percentage change can be calculated using multipliers.</p>
+      <p>(i) A number is decreased by <b>33%</b> of its value. Circle the correct multiplier.</p>
+      <p>
+        <select id="q27b1">
+          <option value=""></option>
+          <option value="0.67">0.67</option>
+          <option value="-1.33">−1.33</option>
+          <option value="-0.67">−0.67</option>
+          <option value="0.33">0.33</option>
+          <option value="0.77">0.77</option>
+        </select>
+      </p>
+      <p>(ii) A number is increased by <b>6%</b> of its value three times in succession.</p>
+      <p>Which multiplier finds the value after the three increases?</p>
+      <p>
+        <select id="q27b2">
+          <option value=""></option>
+          <option value="1.06">1.06</option>
+          <option value="1.18">1.18</option>
+          <option value="1.063">1.063</option>
+          <option value="0.18">0.18</option>
+          <option value="0.063">0.063</option>
+        </select>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="q28" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q28. Simultaneous equations for fruit prices <span class="badge">[6 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>Luka, Mali and Nina buy apples and bananas.</p>
+      <ul>
+        <li>Luka buys <b>3 apples</b> and <b>4 bananas</b> and pays <b>£2.70</b>.</li>
+        <li>Mali buys <b>2 apples</b> and <b>3 bananas</b> and pays <b>£1.95</b>.</li>
+      </ul>
+      <p>Use an algebraic method to find how much Nina pays for <b>4 apples</b> and <b>2 bananas</b>.</p>
+      <p>Nina pays £ <input id="q28a" type="text" /></p>
+      <p class="muted">Do your working on paper.</p>
+    </div>
+  </div>
+</section>
+
+<section id="q29" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead">
+      <h3>Q29. Standard form calculations <span class="badge">[4 marks]</span></h3>
+      <span class="tag">NON‑CALC</span>
+    </div>
+    <div class="qbody">
+      <button type="button" class="fs-open">Formula sheet</button>
+
+      <p>(a) Calculate the value of
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+          <mfrac>
+            <mrow><mn>1.29</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>5</mo></mrow></msup></mrow>
+            <mrow><mn>3</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−7</mo></mrow></msup></mrow>
+          </mfrac>
+        </math>.
+        Give your answer in standard form.</p>
+
+      <p>
+        Answer:
+        <input id="q29a" type="text" style="width:260px" />
+      </p>
+      <div class="math-buttons">
+        <button type="button" class="math-btn times-btn" data-target="q29a">×10</button>
+        <button type="button" class="math-btn exp-toggle" data-target="q29a">Exponent mode: off</button>
+      </div>
+
+      <p style="margin-top:1rem">(b) Calculate the value of
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+          <mo>(</mo><mn>7.6</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>5</mo></mrow></msup><mo>)</mo>
+          <mo>+</mo>
+          <mo>(</mo><mn>3</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>4</mo></mrow></msup><mo>)</mo>
+        </math>.
+        Give your answer in standard form.</p>
+
+      <p>
+        Answer:
+        <input id="q29b" type="text" style="width:260px" />
+      </p>
+      <div class="math-buttons">
+        <button type="button" class="math-btn times-btn" data-target="q29b">×10</button>
+        <button type="button" class="math-btn exp-toggle" data-target="q29b">Exponent mode: off</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+
+<section id="results" class="page" role="tabpanel">
+  <div class="qpanel">
+    <div class="qhead"><h3>Results &amp; heat map</h3></div>
+    <div class="qbody">
+      <div class="actions" style="margin-bottom:.8rem;">
+        <button class="primary" id="markAllBtn">Mark all questions</button>
+        <button id="dlPNG">Download heat map (PNG)</button>
+        <button id="dlPDF">Download heat map (PDF)</button>
+      </div>
+      <p><b>Total score:</b>
+        <span id="totalscore" style="font-weight:700">0</span> /
+        <span id="totalmax" style="font-weight:700">0</span>
+      </p>
+      <p><b>Diagnostic judgement:</b> <span id="grade" style="font-weight:700">—</span></p>
+
+      <div id="heatSection">
+        <div id="nextAdvice" style="display:none;margin:.9rem 0 .4rem;padding:.65rem .75rem;background:#f8fafc;border:1px solid var(--border);border-radius:.6rem;">
+          <b>Next steps:</b> Focus revision on topics marked
+          <span class="mark-red" style="padding:.1rem .35rem;border-radius:.35rem">Needs work</span> or
+          <span class="mark-orange" style="padding:.1rem .35rem;border-radius:.35rem">Close</span>.
+        </div>
+
+        <h4 style="margin:.9rem 0 .5rem">Topic heat map</h4>
+        <table class="heat">
+          <thead>
+            <tr>
+              <th style="width:70px">Question</th>
+              <th>Topic</th>
+              <th style="width:120px">Marks</th>
+              <th style="width:130px">Status</th>
+              <th style="width:260px">Correct answer(s)</th>
+            </tr>
+          </thead>
+          <tbody id="heatBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- INTRO MODAL -->
+<div id="introModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="panel">
+    <h2 id="introTitle">GCSE Mathematics – Component 1 (Non‑Calculator) 2024</h2>
+    <p>This interactive version follows the real WJEC Foundation Tier non‑calculator paper (Q1–Q29, with Q23 removed here).</p>
+    <div class="warn">
+      <b>ADDITIONAL MATERIALS</b><br>
+      An additional formulae sheet.<br>
+      The use of a calculator is not permitted in this examination.<br>
+      A ruler, protractor and a pair of compasses may be required.
+    </div>
+    <p><b>INSTRUCTIONS TO CANDIDATES</b></p>
+    <ul>
+      <li>Use black ink or black ball‑point pen.</li>
+      <li>Do not use gel pen or correction fluid.</li>
+      <li>You may use a pencil for graphs and diagrams only.</li>
+      <li>Write your name, centre number and candidate number at the top of the answer booklet (in the real exam).</li>
+      <li>Answer all questions.</li>
+      <li>Write your answers in the spaces provided.</li>
+      <li>If you run out of space, use additional paper and clearly label the question number.</li>
+    </ul>
+    <p><b>INFORMATION FOR CANDIDATES</b></p>
+    <ul>
+      <li>You should give details of your method of solution when appropriate.</li>
+      <li>Unless stated, diagrams are not drawn to scale.</li>
+      <li>Scale drawing solutions will not be acceptable where you are asked to calculate.</li>
+      <li>The number of marks is given in brackets at the end of each question or part‑question.</li>
+      <li>Good English and clear, orderly working are expected.</li>
+    </ul>
+
+    <div class="warn">
+      <b>Timing option:</b> you can sit this with a timer.  
+      When the timer finishes, the quiz will auto‑mark and answers will be locked.
+    </div>
+    <h3>Timing</h3>
+    <div class="row" style="margin:.4rem 0 .6rem">
+      <label class="radio"><input type="radio" name="timing" value="timer" id="optTimer"> Use a timer</label>
+      <label class="radio"><input type="radio" name="timing" value="notimer" id="optNoTimer" checked> No time limit</label>
+    </div>
+    <div class="row" id="timerRow" style="display:none">
+      <label for="minutes">Minutes (real exam is 135 minutes):</label>
+      <input type="number" id="minutes" min="1" step="1" placeholder="e.g. 135">
+    </div>
+    <div class="row">
+      <button class="primary" id="startBtn">Start</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULA SHEET MODAL -->
+<div id="fsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+  <div class="panel">
+    <button id="fsClose" class="primary" type="button" aria-label="Close formula sheet">Close</button>
+    <h2 id="fsTitle">GCSE – Helpful formulae (from the additional sheet)</h2>
+    <p class="fs-note">These are the standard formulae for this qualification. Use them when needed, and still show your working.</p>
+    <div id="fsGrid">
+      <div>
+        <div class="box">
+          <h4>Area and volume</h4>
+          <ul>
+            <li>Curved surface area of a cone: <code>π r l</code></li>
+            <li>Surface area of a sphere: <code>4 π r²</code></li>
+            <li>Volume of a sphere: <code>4/3 π r³</code></li>
+            <li>Volume of a cone: <code>1/3 π r² h</code></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>Number, fractions &amp; percentage</h4>
+          <ul>
+            <li>Percentage of an amount: <code>(rate ÷ 100) × amount</code>.</li>
+            <li>Fraction of an amount: <code>(numerator ÷ denominator) × amount</code>.</li>
+            <li>Mean = (sum of values) ÷ (number of values).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box">
+        <h4>Kinematics formulae</h4>
+        <ul>
+          <li><code>v = u + a t</code></li>
+          <li><code>s = u t + ½ a t²</code></li>
+          <li><code>v² = u² + 2 a s</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+
+/* convert a string to a number; handles fractions and simple ×10^n scientific form */
+function asNum(v){
+  if (v === undefined || v === null) return NaN;
+  let s = String(v).trim();
+  if (!s) return NaN;
+
+  // fraction like a/b
+  if (s.includes('/') && !s.match(/[a-zA-Z]/)){
+    const [n,d] = s.split('/').map(Number);
+    if (Number.isFinite(n) && Number.isFinite(d) && d !== 0) return n/d;
+  }
+
+  // map superscript digits to normal
+  const supMap = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g,ch=>supMap[ch] ?? ch);
+
+  // standard form like 4.3×10 11  or 4.3x10 11 etc
+  const sci = s.match(/^([+-]?\d*\.?\d+)\s*[×x*]\s*10\s*([+-]?\d+)\s*$/i);
+  if (sci){
+    const a = parseFloat(sci[1]);
+    const b = parseInt(sci[2],10);
+    if (Number.isFinite(a) && Number.isFinite(b)) return a * Math.pow(10,b);
+  }
+
+  // plain number (remove other junk)
+  const cleaned = s.replace(/[^\d.eE+-]/g,'');
+  const x = parseFloat(cleaned);
+  return Number.isFinite(x) ? x : NaN;
+}
+
+const eqTol = (given, correct, tol=0.01) => {
+  const x = typeof given === 'number' ? given : asNum(given);
+  if (!Number.isFinite(x)) return false;
+  return Math.abs(x - correct) <= tol;
+};
+
+const pad2 = n => String(n).padStart(2,'0');
+
+/* fraction value helper */
+function fracValue(base){
+  const n = asNum($(base + '_n').value);
+  const d = asNum($(base + '_d').value);
+  if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return NaN;
+  return n/d;
+}
+
+/* ---------- tabs ---------- */
+const tabs = [...document.querySelectorAll('#tabbar button')];
+const pages = [...document.querySelectorAll('section.page')];
+function showTab(id){
+  tabs.forEach(btn => {
+    const on = btn.dataset.target === id;
+    btn.classList.toggle('active', on);
+    if(on) btn.setAttribute('aria-selected','true');
+    else btn.removeAttribute('aria-selected');
+  });
+  pages.forEach(sec => sec.classList.toggle('active', sec.id === id));
+  localStorage.setItem('wjec2024_noncalc_currentTab', id);
+}
+tabs.forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.target)));
+const lastTab = localStorage.getItem('wjec2024_noncalc_currentTab');
+if (lastTab && document.getElementById(lastTab)) showTab(lastTab); else showTab('q1');
+
+/* ---------- intro modal + timer ---------- */
+const introModal = $('introModal');
+const optTimer = $('optTimer');
+const optNoTimer = $('optNoTimer');
+const timerRow = $('timerRow');
+const startBtn = $('startBtn');
+const timerPill = $('timerPill');
+let countdown = null, endAt = 0, autoMarked = false;
+
+function showIntro(){ introModal.style.display = 'flex'; }
+function hideIntro(){ introModal.style.display = 'none'; }
+
+optTimer.addEventListener('change', () => {
+  timerRow.style.display = optTimer.checked ? 'flex' : 'none';
+});
+optNoTimer.addEventListener('change', () => {
+  timerRow.style.display = 'none';
+});
+
+function updateTimer(){
+  const remain = Math.max(0, Math.floor((endAt - Date.now()) / 1000));
+  if (remain > 0){
+    const mm = pad2(Math.floor(remain/60));
+    const ss = pad2(remain % 60);
+    timerPill.textContent = `⏱ ${mm}:${ss}`;
+  } else {
+    clearInterval(countdown); countdown = null;
+    timerPill.classList.add('up');
+    timerPill.textContent = '⏱ Time up — results ready';
+    if (!autoMarked){
+      autoMarked = true;
+      lockPaper();
+      doMarkAll();
+    }
+  }
+}
+function startTimer(minutes){
+  if (countdown) clearInterval(countdown);
+  const secs = Math.max(1, Math.floor(minutes*60));
+  endAt = Date.now() + secs*1000;
+  timerPill.style.display = 'block';
+  updateTimer();
+  countdown = setInterval(updateTimer, 250);
+}
+startBtn.addEventListener('click', () => {
+  if (optTimer.checked){
+    const mins = parseInt($('minutes').value, 10);
+    if (!Number.isFinite(mins) || mins <= 0){
+      $('minutes').value = '';
+      $('minutes').focus();
+      return;
+    }
+    startTimer(mins);
+  } else {
+    timerPill.style.display = 'none';
+    if (countdown){ clearInterval(countdown); countdown = null; }
+  }
+  hideIntro();
+  showTab('q1');
+});
+showIntro();
+
+/* ---------- lock inputs after marking ---------- */
+function lockPaper(){
+  document.querySelectorAll('input,select,textarea,button').forEach(el => {
+    const allow = (
+      el.id === 'dlPNG' ||
+      el.id === 'dlPDF' ||
+      el.id === 'fsClose' ||
+      el.classList.contains('fs-open') ||
+      el.closest('#tabbar')
+    );
+    if (!allow) el.disabled = true;
+  });
+}
+
+/* ---------- pen tools (Q6 and Q13) ---------- */
+function setupPen(canvasId, resetBtnId, toggleBtnId, surfaceId){
+  const cvs = $(canvasId);
+  const resetBtn = $(resetBtnId);
+  const toggleBtn = $(toggleBtnId);
+  if (!cvs || !resetBtn || !toggleBtn) return;
+  const surface = surfaceId ? $(surfaceId) : cvs;
+  if (!surface) return;
+
+  const ctx = cvs.getContext('2d');
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#111827';
+
+  let drawing = false, lastX = 0, lastY = 0;
+  let penOn = false;
+
+  function updateToggle(){
+    toggleBtn.textContent = 'Pen: ' + (penOn ? 'on' : 'off');
+  }
+  updateToggle();
+
+  toggleBtn.addEventListener('click', () => {
+    penOn = !penOn;
+    updateToggle();
+  });
+
+  function pointerPos(evt){
+    const rect = cvs.getBoundingClientRect();
+    const clientX = evt.clientX ?? (evt.touches && evt.touches[0].clientX);
+    const clientY = evt.clientY ?? (evt.touches && evt.touches[0].clientY);
+    return {x: clientX - rect.left, y: clientY - rect.top};
+  }
+
+  function start(evt){
+    if (!penOn) return;
+    evt.preventDefault();
+    drawing = true;
+    const p = pointerPos(evt);
+    lastX = p.x; lastY = p.y;
+  }
+  function move(evt){
+    if (!drawing || !penOn) return;
+    evt.preventDefault();
+    const p = pointerPos(evt);
+    ctx.beginPath();
+    ctx.moveTo(lastX,lastY);
+    ctx.lineTo(p.x,p.y);
+    ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  }
+  function end(){ drawing = false; }
+
+  surface.addEventListener('mousedown', start);
+  surface.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  surface.addEventListener('touchstart', start, {passive:false});
+  surface.addEventListener('touchmove', move, {passive:false});
+  surface.addEventListener('touchend', end);
+
+  resetBtn.addEventListener('click', () => {
+    ctx.clearRect(0,0,cvs.width,cvs.height);
+  });
+}
+
+setupPen('q6pen','q6penReset','q6penToggle','q6grid');
+setupPen('q13pen','q13penReset','q13penToggle','q13grid');
+
+/* ---------- Q6: add axis labels and make point C draggable only ---------- */
+(function(){
+  const svg = $('q6labels');
+  const base = $('q6grid');
+  if (!svg || !base) return;
+  const ns = 'http://www.w3.org/2000/svg';
+
+  function text(x,y,str){
+    const t = document.createElementNS(ns,'text');
+    t.setAttribute('x',x);
+    t.setAttribute('y',y);
+    t.setAttribute('class','axis-label');
+    t.textContent = str;
+    return t;
+  }
+
+  // x-axis labels -6..7
+  for (let x=-6;x<=7;x++){
+    if (x === 0) continue;
+    svg.appendChild(text(x*20-3, 12, String(x)));
+  }
+  // y-axis labels -6..7
+  for (let y=-6;y<=7;y++){
+    if (y === 0) continue;
+    svg.appendChild(text(4, -y*20+4, String(y)));
+  }
+
+  // dragging (only point C has class dragpt)
+  let dragCircle = null, dragLabel = null;
+  base.addEventListener('mousedown', e => {
+    if (e.target.classList.contains('dragpt')){
+      dragCircle = e.target;
+      const name = dragCircle.dataset.name;
+      dragLabel = $('q6' + name + 'lab');
+    }
+  });
+  window.addEventListener('mouseup', () => { dragCircle = null; dragLabel = null; });
+  base.addEventListener('mousemove', e => {
+    if (!dragCircle) return;
+    const pt = base.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const sp = pt.matrixTransform(base.getScreenCTM().inverse());
+    dragCircle.setAttribute('cx', sp.x);
+    dragCircle.setAttribute('cy', sp.y);
+    if (dragLabel){
+      dragLabel.setAttribute('x', sp.x + 6);
+      dragLabel.setAttribute('y', sp.y - 6);
+    }
+  });
+})();
+
+/* ---------- Q13: axis labels ---------- */
+(function(){
+  const svg = $('q13labels');
+  const base = $('q13grid');
+  if (!svg || !base) return;
+  const ns = 'http://www.w3.org/2000/svg';
+
+  function text(x,y,str){
+    const t = document.createElementNS(ns,'text');
+    t.setAttribute('x',x);
+    t.setAttribute('y',y);
+    t.setAttribute('class','axis-label');
+    t.textContent = str;
+    return t;
+  }
+  for (let x=-6;x<=7;x++){
+    if (x===0) continue;
+    svg.appendChild(text(x*20-3, 12, String(x)));
+  }
+  for (let y=-6;y<=7;y++){
+    if (y===0) continue;
+    svg.appendChild(text(4, -y*20+4, String(y)));
+  }
+})();
+
+/* ---------- exponent buttons for Q22 ---------- */
+document.querySelectorAll('.exp-btn').forEach(btn=>{
+  btn.addEventListener('click', () => {
+    const targetId = btn.dataset.target;
+    const exp = btn.dataset.exp;
+    const input = $(targetId);
+    if (!input) return;
+    const supMap = { '2':'²','3':'³','4':'⁴' };
+    const sup = supMap[exp] || exp;
+    const start = input.selectionStart || input.value.length;
+    const end = input.selectionEnd || input.value.length;
+    const val = input.value;
+    input.value = val.slice(0,start) + sup + val.slice(end);
+    const pos = start + sup.length;
+    input.setSelectionRange(pos,pos);
+    input.focus();
+  });
+});
+
+/* ---------- std form exponent mode + ×10 buttons for Q29 ---------- */
+const expMode = {};
+document.querySelectorAll('.exp-toggle').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const id = btn.dataset.target;
+    expMode[id] = !expMode[id];
+    btn.classList.toggle('exp-on', expMode[id]);
+    btn.textContent = 'Exponent mode: ' + (expMode[id] ? 'on' : 'off');
+    $(id).focus();
+  });
+});
+document.querySelectorAll('.times-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const id = btn.dataset.target;
+    const input = $(id);
+    if (!input) return;
+    const insert = '×10';
+    const start = input.selectionStart || input.value.length;
+    const end = input.selectionEnd || input.value.length;
+    const val = input.value;
+    input.value = val.slice(0,start) + insert + val.slice(end);
+    const pos = start + insert.length;
+    input.setSelectionRange(pos,pos);
+    input.focus();
+  });
+});
+document.querySelectorAll('#q29a,#q29b').forEach(inp=>{
+  inp.addEventListener('keydown', e=>{
+    const id = inp.id;
+    if (!expMode[id]) return;
+    const map = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺'};
+    const sup = map[e.key];
+    if (!sup) return;
+    e.preventDefault();
+    const start = inp.selectionStart || inp.value.length;
+    const end = inp.selectionEnd || inp.value.length;
+    const val = inp.value;
+    inp.value = val.slice(0,start) + sup + val.slice(end);
+    const pos = start + sup.length;
+    inp.setSelectionRange(pos,pos);
+  });
+});
+
+/* ---------- marking functions ---------- */
+
+/* Q1 */
+function markQ1(){
+  let m = 0;
+  if (eqTol($('q1a').value,0.2,0.01)) m++;
+  if (eqTol($('q1b').value,33000,0.5)) m++;
+  if (eqTol($('q1c').value,64,0.5)) m++;
+  if (eqTol($('q1d').value,21,0.5)) m++;
+  if (eqTol($('q1e').value,0.61,0.01)) m++;
+  const f = $('q1f').value.trim().replace(/,/g,' ').split(/\s+/).map(x=>x.trim());
+  const correctOrder = ['-7.5','-7','3.2','5'];
+  if (f.length===4 && f[0]==='-7.5' && f[1]==='-7' && f[2]==='3.2' && f[3]==='5') m++;
+  const g = $('q1g').value.toLowerCase();
+  if (g.includes('greater') && g.includes('-4')) m++;
+  return m;
+}
+
+/* Q2 */
+function markQ2(){
+  let m = 0;
+  if (eqTol($('q2a').value,5,0.1)) m++;
+  if (eqTol($('q2b').value,0,0.1)) m++;
+  if (eqTol($('q2c').value,1,0.1)) m++;
+  return m;
+}
+
+/* Q3 */
+function markQ3(){
+  let m = 0;
+  if (eqTol($('q3a').value,6,0.1)) m++;
+  if (eqTol($('q3b').value,12,0.1)) m+=2;
+  if (eqTol($('q3c').value,35,0.1)) m+=2;
+  return m;
+}
+
+/* Q4 */
+function markQ4(){
+  let m = 0;
+  if (eqTol($('q4a').value,35,0.5)) m+=4;
+  if (eqTol($('q4b').value,65000,0.5)) m+=2;
+  return m;
+}
+
+/* Q5 */
+function markQ5(){
+  let m = 0;
+  if ($('q5a').value === 'y+4') m++;
+  if (eqTol($('q5b').value,24,0.1)) m++;
+  return m;
+}
+
+/* Q6 */
+function markQ6(){
+  let m = 0;
+  const cx = asNum($('q6c_x').value);
+  const cy = asNum($('q6c_y').value);
+  const cOK = (Math.abs(cx-2)<=0.1 && Math.abs(cy+2)<=0.1) ||
+              (Math.abs(cx-5)<=0.1 && Math.abs(cy-4)<=0.1);
+  if (cOK) m+=2;
+  const mx = asNum($('q6m_x').value);
+  const my = asNum($('q6m_y').value);
+  if (eqTol(mx,3.5,0.1) && eqTol(my,1,0.1)) m+=2;
+  return m;
+}
+
+/* Q7 */
+function markQ7(){
+  let m = 0;
+  if (($('q7a').value || '').trim().toUpperCase()==='B') m++;
+  const p1 = asNum($('q7b1').value);
+  if (Math.abs(p1-0.5)<=0.01) m++;
+  const p2 = asNum($('q7b2').value);
+  if (Math.abs(p2-1/6)<=0.02) m++;
+  const r1 = asNum($('q7c1').value), r2 = asNum($('q7c2').value);
+  if (r1>0 && r2>0 && Math.abs(r1/r2 - 2/3)<=0.01) m++;
+  return m;
+}
+
+/* Q8 */
+function markQ8(){
+  let m = 0;
+  const a = $('q8a').value.replace(/\s+/g,'');
+  if (a==='12wy' || a==='12yw') m++;
+  const t1 = $('q8b1').value.replace(/\s+/g,'').toLowerCase();
+  const t2 = $('q8b2').value.replace(/\s+/g,'').toLowerCase();
+  const k1 = t1.endsWith('f') ? asNum(t1.slice(0,-1) || '1') : NaN;
+  const k2 = t2.endsWith('f') ? asNum(t2.slice(0,-1) || '1') : NaN;
+  if (Number.isFinite(k1) && Number.isFinite(k2) && Math.abs((k1-k2)-5)<=0.001) m+=2;
+  if (eqTol($('q8c1').value,8,0.1)) m++;
+  if (eqTol($('q8c2').value,160,0.5)) m++;
+  if (eqTol($('q8d').value,8,0.1)) m+=2;
+  return m;
+}
+
+/* Q9 */
+function markQ9(){
+  let m = 0;
+  const a = asNum($('q9a').value);
+  const b = asNum($('q9b').value);
+  if (Number.isFinite(a) && Math.abs(a-11.1)<=0.4) m++;
+  if (Number.isFinite(b) && Math.abs(b-10.5)<=0.4) m+=2;
+  return m;
+}
+
+/* Q10 */
+function markQ10(){
+  let m = 0;
+  if ($('q10a').value === 'no') m++;
+  if ($('q10reason').value === 'r2') m++;
+  return m;
+}
+
+/* Q11 */
+function markQ11(){
+  let m = 0;
+  const h = asNum($('q11a_h').value);
+  const mm = asNum($('q11a_m').value);
+  if (h===1 && mm===13) m+=3;
+  if (eqTol($('q11b').value,4,0.1)) m+=2;
+  return m;
+}
+
+/* Q12 */
+function markQ12(){
+  let m = 0;
+  if (eqTol($('q12a1').value,1,0.1) && eqTol($('q12a2').value,4,0.1) && eqTol($('q12a3').value,2,0.1)) m+=2;
+  const txt = $('q12b').value.toLowerCase();
+  if (txt.includes('not') && (txt.includes('equal') || txt.includes('same')) && (txt.includes('size') || txt.includes('length') || txt.includes('unit'))) m++;
+  return m;
+}
+
+/* Q13 */
+function markQ13(){
+  // correct reflected points: (2,-1), (4,-1), (2,1)
+  const pts = [];
+  for (let i=1;i<=3;i++){
+    const x = asNum($('q13x'+i).value);
+    const y = asNum($('q13y'+i).value);
+    if (Number.isFinite(x) && Number.isFinite(y)) pts.push({x,y});
+  }
+  if (pts.length!==3) return 0;
+  const correct = [{x:2,y:-1},{x:4,y:-1},{x:2,y:1}];
+  function same(p,q){ return Math.abs(p.x-q.x)<=0.1 && Math.abs(p.y-q.y)<=0.1; }
+  let matched = 0;
+  correct.forEach(c=>{
+    if (pts.some(p=>same(p,c))) matched++;
+  });
+  return matched===3 ? 2 : 0;
+}
+
+/* Q14 */
+function markQ14(){
+  let m = 0;
+  if (eqTol($('q14a').value,130,0.5)) m+=3;
+  if (eqTol($('q14b').value,6,0.2)) m+=2;
+  return m;
+}
+
+/* Q15 */
+function markQ15(){
+  let m = 0;
+  const a = $('q15a').value.replace(/\s+/g,'');
+  if (a==='a(3+7b)' || a==='a(7b+3)') m++;
+  const b = $('q15b').value.replace(/\s+/g,'');
+  if (b==='(y+4)/5' || b==='(4+y)/5' || b==='(y+4)÷5') m+=2;
+  return m;
+}
+
+/* Q16 */
+function markQ16(){
+  return eqTol($('q16x').value,150,0.5) ? 4 : 0;
+}
+
+/* Q17 */
+function markQ17(){
+  let m = 0;
+  if (eqTol($('q17a').value,40,0.1)) m++;
+  if (eqTol(fracValue('q17b1'),17/20,0.001)) m+=2;
+  if (eqTol(fracValue('q17b2'),1/4,0.001)) m+=2;
+  return m;
+}
+
+/* Q18 */
+function markQ18(){
+  return eqTol($('q18x').value,2.5,0.1) ? 4 : 0;
+}
+
+/* Q19 */
+function markQ19(){
+  const nums = [1,2,3,4,5].map(i=>asNum($('q19n'+i).value));
+  if (nums.some(x=>!Number.isFinite(x))) return 0;
+  const sorted = [...nums].sort((a,b)=>a-b);
+  const rangeOK = Math.abs(sorted[4]-sorted[0]-5)<=0.01;
+  const meanOK = Math.abs(nums.reduce((a,b)=>a+b,0)/5 - 4)<=0.01;
+  const medianOK = Math.abs(sorted[2]-3)<=0.01;
+  let m = 0;
+  if (rangeOK) m++;
+  if (meanOK) m++;
+  if (medianOK) m++;
+  return m;
+}
+
+/* Q20 */
+function markQ20(){
+  const txt = $('q20a').value.replace(/\s+/g,'');
+  // Accept any of: 2x2x18, 2x3x12, 2x4x9, 2x6x6, 3x3x8, 3x4x6
+  const ok = ['2×2×18','2×3×12','2×4×9','2×6×6','3×3×8','3×4×6',
+              '2x2x18','2x3x12','2x4x9','2x6x6','3x3x8','3x4x6']
+              .some(p=>txt.toLowerCase().includes(p.toLowerCase()));
+  return ok ? 2 : 0;
+}
+
+/* Q21 */
+function markQ21(){
+  let m = 0;
+  const est = asNum($('q21a').value);
+  if (Number.isFinite(est) && Math.abs(est-5)<=0.5) m+=2;
+  if (eqTol($('q21b1').value,2652,0.5)) m++;
+  if (eqTol($('q21b2').value,0.78,0.01)) m++;
+  return m;
+}
+
+/* Q22 */
+function normaliseIndex(str){
+  if (!str) return '';
+  let s = str.replace(/\s+/g,'');
+  const mapSup = {'²':'^2','³':'^3','⁴':'^4','⁵':'^5','⁶':'^6','⁷':'^7','⁸':'^8','⁹':'^9'};
+  s = s.replace(/[²³⁴⁵⁶⁷⁸⁹]/g,ch=>mapSup[ch] || ch);
+  return s;
+}
+function markQ22(){
+  let m = 0;
+  const a = normaliseIndex($('q22a').value);
+  if (a.includes('3^2') && a.includes('5^2') && a.includes('11')) m+=3;
+  const b = normaliseIndex($('q22b').value);
+  if (b.includes('2^3') && b.includes('5^2') && b.includes('7^2')) m+=2;
+  return m;
+}
+
+/* Q24 */
+function markQ24(){
+  let m = 0;
+  if ($('q24a').value === 'eq1') m++;
+  if (eqTol($('q24b1').value,8,0.1)) m+=2;
+  if (eqTol($('q24b2').value,240,0.5)) m+=2;
+  return m;
+}
+
+/* Q25 */
+function markQ25(){
+  let m = 0;
+  if (eqTol(fracValue('q25a'),11/21,0.001)) m++;
+  if (eqTol($('q25b').value,63,0.5)) m+=3;
+  return m;
+}
+
+/* Q26 */
+function markQ26(){
+  return eqTol($('q26a').value,12,0.5) ? 3 : 0;
+}
+
+/* Q27 */
+function markQ27(){
+  let m = 0;
+  if (eqTol($('q27a').value,72,0.5)) m+=2;
+  if ($('q27b1').value === '0.67') m++;
+  if ($('q27b2').value === '1.063') m++;
+  return m;
+}
+
+/* Q28 */
+function markQ28(){
+  return eqTol($('q28a').value,2.10,0.02) || eqTol($('q28a').value,210,0.5) ? 6 : 0;
+}
+
+/* Q29 */
+function markQ29(){
+  let m = 0;
+  if (eqTol($('q29a').value,4.3e11,4.3e9)) m+=2;
+  if (eqTol($('q29b').value,7.9e5,7.9e3)) m+=2;
+  return m;
+}
+
+/* ---------- Heat map config ---------- */
+
+const questions = [
+  {code:'Q1',topic:'Place value, rounding & order',max:7,markFn:markQ1,correct:'0.2; 33 000; 64; 21; 0.61; −7.5, −7, 3.2, 5; “x is greater than −4”.'},
+  {code:'Q2',topic:'Simple probabilities with counters',max:3,markFn:markQ2,correct:'Blue 5; Red 0; Yellow 1.'},
+  {code:'Q3',topic:'Fractions & percentages',max:5,markFn:markQ3,correct:'3/50 = 6%; 3/5 of 20 = 12; 70% of 50 = 35.'},
+  {code:'Q4',topic:'Day‑trip costs & 10% of 650000',max:6,markFn:markQ4,correct:'Money left = £35; children’s tickets = 65 000.'},
+  {code:'Q5',topic:'Expressions and substitution',max:2,markFn:markQ5,correct:'4 more than y → y + 4; −8×(−3) = 24.'},
+  {code:'Q6',topic:'Coordinates, right‑angled triangle & midpoint',max:4,markFn:markQ6,correct:'C at (2, −2) or (5, 4); midpoint of AB = (3.5, 1).'},
+  {code:'Q7',topic:'Mode, probabilities & ratio from cards',max:4,markFn:markQ7,correct:'Mode B; P(B) = 1/2; P(C) = 1/6; ratio A:B = 2:3.'},
+  {code:'Q8',topic:'Simplifying, forming terms & solving equations',max:7,markFn:markQ8,correct:'4×3×w×y = 12wy; two terms differing by 5f; x = 8; a = 160; Tom can hire the bike for at most 8 days.'},
+  {code:'Q9',topic:'Reading a conversion graph',max:3,markFn:markQ9,correct:'4.5 ha ≈ 11.1 acres; 26 acres ≈ 10.5 ha.'},
+  {code:'Q10',topic:'Half‑price sale candles',max:2,markFn:markQ10,correct:'Sam is not correct; at full price she can buy 12 candles, in the sale 25 candles, which is not exactly twice as many.'},
+  {code:'Q11',topic:'Train journey & lateness',max:5,markFn:markQ11,correct:'Journey time 1 h 13 min; Jen’s train is 4 min late.'},
+  {code:'Q12',topic:'Ratio and checking a strip diagram',max:3,markFn:markQ12,correct:'Lisa:Flynn:Jane = 1:4:2; Siân’s diagram does not use equal‑sized parts / consistent units.'},
+  {code:'Q13',topic:'Reflect triangle in y = 2',max:2,markFn:markQ13,correct:'Image points at (2, −1), (4, −1), (2, 1).'},
+  {code:'Q14',topic:'Speed–distance and map scale',max:5,markFn:markQ14,correct:'Distance = 130 miles; actual distance = 6 km.'},
+  {code:'Q15',topic:'Factorising & making w the subject',max:3,markFn:markQ15,correct:'3a + 7ab = a(3 + 7b); w = (y + 4)/5.'},
+  {code:'Q16',topic:'Angle x on a straight line',max:4,markFn:markQ16,correct:'x = 150°.'},
+  {code:'Q17',topic:'Decimal division & fraction arithmetic',max:5,markFn:markQ17,correct:'0.4 ÷ 0.01 = 40; 1/4 + 3/5 = 17/20; (5/6)×(3/10) = 1/4.'},
+  {code:'Q18',topic:'Perimeter equation for rectangle',max:4,markFn:markQ18,correct:'x = 2.5.'},
+  {code:'Q19',topic:'Choosing 5 numbers with given mean, median & range',max:3,markFn:markQ19,correct:'Example: 2, 3, 3, 5, 7.'},
+  {code:'Q20',topic:'Cubes rearranged into a cuboid',max:2,markFn:markQ20,correct:'Any of 2×2×18, 2×3×12, 2×4×9, 2×6×6, 3×3×8 or 3×4×6.'},
+  {code:'Q21',topic:'Estimation and using a known product',max:4,markFn:markQ21,correct:'Estimate ≈ 5; 34×78 = 2652; 26.52 ÷ 34 = 0.78.'},
+  {code:'Q22',topic:'Prime factors in index form',max:5,markFn:markQ22,correct:'2475 = 3²×5²×11; √(4×4×64×5×7) = 2³×5²×7².'},
+  {code:'Q24',topic:'Forming and solving an equation for tank capacity',max:5,markFn:markQ24,correct:'Equation 30x = 40(x − 2); x = 8; capacity = 240 L.'},
+  {code:'Q25',topic:'Ratio share and further reasoning',max:4,markFn:markQ25,correct:'Jamal’s fraction = 11/21; Krystal wins £63.'},
+  {code:'Q26',topic:'Proportion with printers and time',max:3,markFn:markQ26,correct:'Time = 12 minutes.'},
+  {code:'Q27',topic:'Reverse % and multipliers',max:4,markFn:markQ27,correct:'Original price = £72; decrease multiplier = 0.67; 3 increases of 6% → multiplier 1.063.'},
+  {code:'Q28',topic:'Simultaneous equations for fruit prices',max:6,markFn:markQ28,correct:'Nina pays £2.10 for 4 apples and 2 bananas.'},
+  {code:'Q29',topic:'Standard form calculations',max:4,markFn:markQ29,correct:'(1.29×10⁵)/(3×10⁻⁷) = 4.3×10¹¹; (7.6×10⁵)+(3×10⁴) = 7.9×10⁵.'}
+];
+
+const TOTAL_MAX = questions.reduce((s,q)=>s+q.max,0);
+$('totalmax').textContent = TOTAL_MAX;
+
+/* helpers for heatmap */
+function colourClass(score,max){
+  if (score === max) return 'mark-green';
+  if (score >= Math.ceil(max*0.6)) return 'mark-orange';
+  return 'mark-red';
+}
+function statusText(cls){
+  if (cls === 'mark-green') return 'Secure';
+  if (cls === 'mark-orange') return 'Close';
+  return 'Needs work';
+}
+function judge(total,max){
+  const p = total / max;
+  if (p >= 0.75) return 'Strong – comfortably above pass level';
+  if (p >= 0.6) return 'Borderline / likely pass';
+  if (p >= 0.5) return 'Nearly there – revise amber/red topics';
+  return 'Below pass – focus on red topics first';
+}
+
+/* render heatmap */
+function renderHeatmap(scores){
+  const body = $('heatBody');
+  body.innerHTML = '';
+  scores.forEach((score,idx)=>{
+    const q = questions[idx];
+    const cls = colourClass(score,q.max);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <th>${q.code}</th>
+      <td>${q.topic}</td>
+      <td>${score} / ${q.max}</td>
+      <td class="status ${cls}">${statusText(cls)}</td>
+      <td>${q.correct}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+/* mark-all */
+function doMarkAll(){
+  const scores = questions.map(q => q.markFn());
+  const total = scores.reduce((a,b)=>a+b,0);
+  $('totalscore').textContent = total;
+  $('grade').textContent = judge(total,TOTAL_MAX);
+  renderHeatmap(scores);
+  lockPaper();
+  $('markAllBtn').disabled = true;
+  $('markAllBtn').textContent = 'Marked';
+  $('nextAdvice').style.display = 'block';
+  showTab('results');
+}
+$('markAllBtn').addEventListener('click', doMarkAll);
+
+/* ---------- formula sheet open/close ---------- */
+(function(){
+  const fsModal = $('fsModal');
+  function openFS(){ fsModal.style.display = 'flex'; }
+  function closeFS(){ fsModal.style.display = 'none'; }
+  document.querySelectorAll('.fs-open').forEach(btn => btn.addEventListener('click', openFS));
+  $('fsClose').addEventListener('click', closeFS);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      if (fsModal.style.display === 'flex') closeFS();
+      if (introModal.style.display === 'flex') hideIntro();
+    }
+  });
+})();
+
+/* ---------- heat map download (PNG / PDF) ---------- */
+function captureHeatSection(){
+  const el = document.getElementById('heatSection');
+  return html2canvas(el, {backgroundColor:'#ffffff', scale:2, useCORS:true});
+}
+$('dlPNG').addEventListener('click', () => {
+  captureHeatSection().then(canvas => {
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'GCSE-NonCalc-2024-heatmap.png';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>{URL.revokeObjectURL(url); a.remove();},500);
+    });
+  });
+});
+$('dlPDF').addEventListener('click', () => {
+  captureHeatSection().then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({orientation:'p', unit:'pt', format:'a4'});
+    const pageW = pdf.internal.pageSize.getWidth();
+    const margin = 24;
+    const imgW = pageW - margin*2;
+    const imgH = canvas.height * (imgW / canvas.width);
+    pdf.addImage(imgData,'PNG',margin,margin,imgW,imgH,undefined,'FAST');
+    pdf.save('GCSE-NonCalc-2024-heatmap.pdf');
+  });
+});
+
+/* ---------- disable right‑click & Ctrl+U/C (optional) ---------- */
+(function(){
+  document.addEventListener('contextmenu', e => {
+    e.preventDefault();
+  }, {capture:true});
+  document.addEventListener('keydown', e => {
+    const key = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && (key === 'u' || key === 'c')){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, {capture:true});
+})();
+</script>
+
+<!-- libs for PNG/PDF capture -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+
+</body>
+</html>
 
